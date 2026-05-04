@@ -1,15 +1,25 @@
-const mongoose = require('mongoose'); // Essential import
+const { Pool } = require('pg');
+require('dotenv').config();
+
+const pool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
+});
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 5000 // Fails faster if blocked
-    });
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+    const res = await pool.query('SELECT NOW()');
+    console.log(`✅ PostgreSQL Connected: ${res.rows[0].now}`);
   } catch (err) {
     console.error(`❌ Database Error: ${err.message}`);
     process.exit(1);
   }
 };
 
-module.exports = connectDB;
+module.exports = {
+  query: (text, params) => pool.query(text, params),
+  connectDB
+};
